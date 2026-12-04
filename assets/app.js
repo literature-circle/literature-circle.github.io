@@ -29,7 +29,7 @@ addEventListener('scroll',function(){if(!tk)tk=requestAnimationFrame(upd)},{pass
 var armed=false,N=25,cur=1,img=document.getElementById('big'),cnt=document.getElementById('cnt'),th=document.getElementById('thumbs'),lb=document.getElementById('lb'),lbi=lb.querySelector('img');
 var W=false;try{W=document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp')===0}catch(e){}
 var NARROW=matchMedia('(max-width:699px)').matches;
-var V='?v=ba8dc592',SPRITE='assets/slides/thumbs.webp'+V;
+var V='?v=1af5e0c7',SPRITE='assets/slides/thumbs.webp'+V;
 function p2(n){return (n<10?'0':'')+n}
 function f(n){return 'assets/slides/s-'+p2(n)+(W?'.webp':'.jpg')+V}
 function fs(n){return 'assets/slides/s-'+p2(n)+(W?(NARROW?'-m.webp':'.webp'):'.jpg')+V}
@@ -68,4 +68,16 @@ function startPrefetch(){
   (function step(){var b=jobs.splice(0,5);if(!b.length)return;b.forEach(function(j){try{j()}catch(e){}});ric(step,{timeout:1500})})();
 }
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',function(){setTimeout(startPrefetch,0)});else setTimeout(startPrefetch,0);
+
+/* gallery lightbox */
+var gl=document.getElementById('glb'),gli=gl.querySelector('img'),gp=[].slice.call(document.querySelectorAll('.gal .ph')),gc=0;
+function gsrc(i){var s=gp[i].querySelector('source'),l=s.getAttribute('srcset').split(',').map(function(x){return x.trim()}),last=l[l.length-1].split(' ')[0];return last}
+function gshow(i){gc=(i+gp.length)%gp.length;gli.src=gsrc(gc);gli.alt=(gp[gc].querySelector('img')||{}).alt||''}
+gp.forEach(function(p,i){p.style.cursor='zoom-in';p.addEventListener('click',function(){gshow(i);gl.classList.add('open')})});
+gl.addEventListener('click',function(e){if(e.target===gl||e.target.classList.contains('x'))gl.classList.remove('open')});
+gl.querySelector('.gp').onclick=function(e){e.stopPropagation();gshow(gc-1)};
+gl.querySelector('.gx').onclick=function(e){e.stopPropagation();gshow(gc+1)};
+addEventListener('keydown',function(e){if(!gl.classList.contains('open'))return;if(e.key==='Escape')gl.classList.remove('open');else if(e.key==='ArrowRight')gshow(gc-1);else if(e.key==='ArrowLeft')gshow(gc+1)});
+
+if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=1af5e0c7',{scope:'./'}).catch(function(){})});
 })();

@@ -112,7 +112,17 @@ footer b{color:var(--b1)}
 @media(min-width:700px) and (max-aspect-ratio:4/5){.hero{min-height:min(100svh,760px)}}
 .ph.reveal:not(.in){transform:none}.ph.reveal{transition:opacity .3s,transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
 /* thumb strip is one sprite: 25 cells in a 5x5 grid */
-.th.rd{background-image:url(slides/thumbs.webp?v=91e3ebcb);background-size:500% 500%;background-position:calc(var(--c)*25%) calc(var(--r)*25%);background-repeat:no-repeat}
+.th.rd{background-image:url(slides/thumbs.webp?v=1af5e0c7);background-size:500% 500%;background-position:calc(var(--c)*25%) calc(var(--r)*25%);background-repeat:no-repeat}
 /* decorative infinite animations: paused while scrolling, text shine off on phones */
 body.busy .hero h1 em,body.busy .star{animation-play-state:paused}
 @media(max-width:699px){.star{animation:none}.hero h1 em{animation:word 1s var(--ease) forwards}}
+/* v: arrows, gallery lightbox, wide photo, kufi titles */
+.nav{display:grid;place-items:center;line-height:1;padding:0 0 3px}
+#glb .x{position:absolute;top:14px;left:14px;width:44px;height:44px;border-radius:50%;border:0;font-size:1.3rem;background:#fff;cursor:pointer}
+#glb .gn{position:absolute;top:50%;translate:0 -50%;width:46px;height:46px;border-radius:50%;border:0;background:#fffdf9e0;color:var(--b1);font-size:1.5rem;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+#glb .gp{right:12px}#glb .gx{left:12px}
+#glb img{max-width:100%;max-height:86vh;object-fit:contain}
+.ph.wide{aspect-ratio:auto}
+.ph.wide img{height:auto;aspect-ratio:4/3;object-fit:contain;background:var(--card)}
+.card h3,.hero h2,h3{letter-spacing:0}
+.card h3{line-height:1.7;font-size:1.2rem;padding-block:.1em}
