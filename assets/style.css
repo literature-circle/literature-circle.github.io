@@ -112,10 +112,7 @@ footer b{color:var(--b1)}
 @media(min-width:700px) and (max-aspect-ratio:4/5){.hero{min-height:min(100svh,760px)}}
 .ph.reveal:not(.in){transform:none}.ph.reveal{transition:opacity .3s,transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
 /* thumb strip is one sprite: 25 cells in a 5x5 grid */
-.th.rd{background-image:url(slides/thumbs.webp?v=ba8dc592);background-size:500% 500%;background-position:calc(var(--c)*25%) calc(var(--r)*25%);background-repeat:no-repeat}
+.th.rd{background-image:url(slides/thumbs.webp?v=91e3ebcb);background-size:500% 500%;background-position:calc(var(--c)*25%) calc(var(--r)*25%);background-repeat:no-repeat}
 /* decorative infinite animations: paused while scrolling, text shine off on phones */
 body.busy .hero h1 em,body.busy .star{animation-play-state:paused}
 @media(max-width:699px){.star{animation:none}.hero h1 em{animation:word 1s var(--ease) forwards}}
-/* hero entrance: same motion, much shorter delays so the hero is readable fast */
-.hero .e,.hero h1 .w{animation-duration:.38s;animation-delay:calc(var(--d,0s)*.12)}
-.hero h1 em{animation:word .38s var(--ease) forwards,shine 5s linear .6s infinite}
