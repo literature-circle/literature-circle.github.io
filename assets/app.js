@@ -29,7 +29,7 @@ addEventListener('scroll',function(){if(!tk)tk=requestAnimationFrame(upd)},{pass
 var armed=false,N=25,cur=1,img=document.getElementById('big'),cnt=document.getElementById('cnt'),th=document.getElementById('thumbs'),lb=document.getElementById('lb'),lbi=lb.querySelector('img');
 var W=false;try{W=document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp')===0}catch(e){}
 var NARROW=matchMedia('(max-width:699px)').matches;
-var V='?v=334929db',SPRITE='assets/slides/thumbs.webp'+V;
+var V='?v=ba8dc592',SPRITE='assets/slides/thumbs.webp'+V;
 function p2(n){return (n<10?'0':'')+n}
 function f(n){return 'assets/slides/s-'+p2(n)+(W?'.webp':'.jpg')+V}
 function fs(n){return 'assets/slides/s-'+p2(n)+(W?(NARROW?'-m.webp':'.webp'):'.jpg')+V}
@@ -58,14 +58,14 @@ if('IntersectionObserver' in window){var io2=new IntersectionObserver(function(e
 
 /* background prefetch: after load, pull every gallery photo at the size this device picks,
    the whole thumb sprite, and all 25 slide mediums, so the scroll and swipe paths hit cache */
-function mkImg(u){return function(){var i=new Image();i.decoding='async';try{i.fetchPriority='low'}catch(e){}i.src=u}}
-function mkSet(ss,sz){return function(){var i=new Image();i.decoding='async';try{i.fetchPriority='low'}catch(e){}i.sizes=sz;i.srcset=ss}}
+function mkImg(u,hi){return function(){var i=new Image();i.decoding='async';try{i.fetchPriority=hi?'auto':'low'}catch(e){}i.src=u}}
+function mkSet(ss,sz,hi){return function(){var i=new Image();i.decoding='async';try{i.fetchPriority=hi?'auto':'low'}catch(e){}i.sizes=sz;i.srcset=ss}}
 function startPrefetch(){
-  var jobs=[mkImg(SPRITE)];
-  [].forEach.call(document.querySelectorAll('#from-show picture source'),function(s){jobs.push(mkSet(s.getAttribute('srcset'),s.getAttribute('sizes')||'92vw'))});
-  for(var i=1;i<=N;i++)jobs.push(mkImg(fs(i)));
+  var jobs=[mkImg(SPRITE,1)];
+  [].forEach.call(document.querySelectorAll('#from-show picture source'),function(s){jobs.push(mkSet(s.getAttribute('srcset'),s.getAttribute('sizes')||'92vw',1))});
+  for(var i=1;i<=N;i++)jobs.push(mkImg(fs(i),0));
   var ric=window.requestIdleCallback||function(fn){return setTimeout(fn,60)};
   (function step(){var b=jobs.splice(0,5);if(!b.length)return;b.forEach(function(j){try{j()}catch(e){}});ric(step,{timeout:1500})})();
 }
-if(document.readyState==='complete')setTimeout(startPrefetch,0);else addEventListener('load',function(){setTimeout(startPrefetch,0)});
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',function(){setTimeout(startPrefetch,0)});else setTimeout(startPrefetch,0);
 })();
