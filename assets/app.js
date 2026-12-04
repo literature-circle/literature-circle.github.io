@@ -17,6 +17,8 @@ var st=0;addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(swe
 /* load gallery photos ahead of the scroll instead of waiting for the browser's own lazy threshold */
 var gi=[].slice.call(document.querySelectorAll('.gal img'));function eager(){gi.forEach(function(m){m.loading='eager'});gi=[]}
 addEventListener('load',function(){setTimeout(eager,400)});var ga=document.getElementById('from-show');if('IntersectionObserver' in window&&ga){var ig=new IntersectionObserver(function(es){if(es[0].isIntersecting){eager();ig.disconnect()}},{rootMargin:'0px 0px 1400px 0px'});ig.observe(ga)}
+/* pause decorative infinite animations while scrolling */
+var bt=0;addEventListener('scroll',function(){var b=document.body;if(!b.classList.contains('busy'))b.classList.add('busy');clearTimeout(bt);bt=setTimeout(function(){b.classList.remove('busy')},160)},{passive:true});
 /* progress + active nav */
 var bar=document.querySelector('.progress'),links=[].slice.call(document.querySelectorAll('nav.top a')),secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}),tk=0;
 var DH=0,TOPS=[],lastCur=-1,lastP=-1;
@@ -27,11 +29,12 @@ addEventListener('scroll',function(){if(!tk)tk=requestAnimationFrame(upd)},{pass
 var armed=false,N=25,cur=1,img=document.getElementById('big'),cnt=document.getElementById('cnt'),th=document.getElementById('thumbs'),lb=document.getElementById('lb'),lbi=lb.querySelector('img');
 var W=false;try{W=document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp')===0}catch(e){}
 var NARROW=matchMedia('(max-width:699px)').matches;
+var V='?v=334929db',SPRITE='assets/slides/thumbs.webp'+V;
 function p2(n){return (n<10?'0':'')+n}
-function f(n){return 'assets/slides/s-'+p2(n)+(W?'.webp':'.jpg')}
-function fs(n){return 'assets/slides/s-'+p2(n)+(W?(NARROW?'-m.webp':'.webp'):'.jpg')}
-function ft(n){return 'assets/slides/s-'+p2(n)+(W?'-u.webp':'.jpg')}
-var t='';for(var i=1;i<=N;i++)t+='<button class="th" aria-label="شريحة '+i+'"><img decoding="async" fetchpriority="low" width="128" height="72" alt="" data-s="'+ft(i)+'"></button>';
+function f(n){return 'assets/slides/s-'+p2(n)+(W?'.webp':'.jpg')+V}
+function fs(n){return 'assets/slides/s-'+p2(n)+(W?(NARROW?'-m.webp':'.webp'):'.jpg')+V}
+function ft(n){return 'assets/slides/s-'+p2(n)+(W?'-u.webp':'.jpg')+V}
+var t='';for(var i=1;i<=N;i++)t+='<button class="th" aria-label="شريحة '+i+'" style="--c:'+((i-1)%5)+';--r:'+(((i-1)/5)|0)+'"></button>';
 th.innerHTML=t;var tb=[].slice.call(th.children);
 var cache={};
 function pre(n){n=(n-1+N)%N+1;var c=cache[n];if(c)return c;c=cache[n]=new Image();c.decoding='async';c.src=fs(n);return c}
@@ -48,8 +51,21 @@ addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('
 var sx=null;document.getElementById('stage').addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
 document.getElementById('stage').addEventListener('touchend',function(e){if(sx===null)return;var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)go(cur+(d>0?-1:1));sx=null},{passive:true});
 go(1,false);
-function thumbs(){tb.forEach(function(b){var m=b.firstChild;m.src=m.getAttribute('data-s')})}
+function thumbs(){tb.forEach(function(b){b.classList.add('rd')})}
 function arm(){if(armed)return;armed=true;show(cur);var c=cache[cur];(c.complete?Promise.resolve():new Promise(function(r){c.addEventListener('load',r,{once:true});c.addEventListener('error',r,{once:true})})).then(function(){warm();thumbs()})}
 var dk=document.getElementById('deck');
 if('IntersectionObserver' in window){var io2=new IntersectionObserver(function(es){if(es[0].isIntersecting){arm();io2.disconnect()}},{rootMargin:'900px 0px'});io2.observe(dk)}else arm();
+
+/* background prefetch: after load, pull every gallery photo at the size this device picks,
+   the whole thumb sprite, and all 25 slide mediums, so the scroll and swipe paths hit cache */
+function mkImg(u){return function(){var i=new Image();i.decoding='async';try{i.fetchPriority='low'}catch(e){}i.src=u}}
+function mkSet(ss,sz){return function(){var i=new Image();i.decoding='async';try{i.fetchPriority='low'}catch(e){}i.sizes=sz;i.srcset=ss}}
+function startPrefetch(){
+  var jobs=[mkImg(SPRITE)];
+  [].forEach.call(document.querySelectorAll('#from-show picture source'),function(s){jobs.push(mkSet(s.getAttribute('srcset'),s.getAttribute('sizes')||'92vw'))});
+  for(var i=1;i<=N;i++)jobs.push(mkImg(fs(i)));
+  var ric=window.requestIdleCallback||function(fn){return setTimeout(fn,60)};
+  (function step(){var b=jobs.splice(0,5);if(!b.length)return;b.forEach(function(j){try{j()}catch(e){}});ric(step,{timeout:1500})})();
+}
+if(document.readyState==='complete')setTimeout(startPrefetch,0);else addEventListener('load',function(){setTimeout(startPrefetch,0)});
 })();
