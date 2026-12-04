@@ -1,0 +1,99 @@
+@font-face{font-family:Cairo;font-weight:400;font-display:swap;src:url(fonts/cairo400.woff2) format("woff2")}
+@font-face{font-family:Cairo;font-weight:600;font-display:swap;src:url(fonts/cairo600.woff2) format("woff2")}
+@font-face{font-family:Cairo;font-weight:800;font-display:swap;src:url(fonts/cairo800.woff2) format("woff2")}
+@font-face{font-family:"Reem Kufi";font-weight:600;font-display:swap;src:url(fonts/reem600.woff2) format("woff2")}
+@font-face{font-family:"Reem Kufi";font-weight:700;font-display:swap;src:url(fonts/reem700.woff2) format("woff2")}
+:root{--bg:#faf6ef;--ink:#2a1a20;--mute:#6e5a60;--b1:#6d1a36;--b2:#9a2b4f;--gold:#b88a2e;--gold2:#e0bd6a;--card:#fffdf9;--line:#e8dcc6;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.5,.5,1)}
+*{box-sizing:border-box;margin:0}
+html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:Cairo,system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:radial-gradient(#b88a2e26 1px,transparent 1.2px);background-size:22px 22px;line-height:1.8;overflow-x:clip}
+h1,h2,h3{font-family:"Reem Kufi",Cairo,sans-serif;font-weight:700;line-height:1.35}
+a{color:inherit;text-decoration:none}
+.progress{position:fixed;top:0;inset-inline:0;height:3px;z-index:60;background:linear-gradient(90deg,var(--b1),var(--gold));transform-origin:right;transform:scaleX(0)}
+nav.top{position:fixed;top:12px;left:50%;translate:-50% 0;z-index:50;display:flex;gap:2px;padding:5px;border-radius:99px;background:#fffdf9b8;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #b88a2e55;box-shadow:0 8px 28px #6d1a3622;max-width:calc(100vw - 20px);animation:navIn .9s var(--ease) .2s both}
+nav.top a{position:relative;padding:5px 13px;border-radius:99px;font-size:.88rem;font-weight:600;color:var(--mute);transition:color .3s,background .3s;white-space:nowrap}
+nav.top a.on{color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2))}
+@keyframes navIn{from{opacity:0;translate:-50% -30px}}
+section{position:relative}
+.wrap{width:min(1080px,100% - 32px);margin-inline:auto}
+.sec{padding:76px 0 30px}
+.sh{text-align:center;margin-bottom:34px}
+.sh h2{font-size:clamp(1.7rem,5vw,2.4rem);color:var(--b1)}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+.orn:before,.orn:after{content:"";width:64px;height:1.5px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn:after{transform:scaleX(-1)}
+.orn i{width:9px;height:9px;background:var(--gold);transform:rotate(45deg)}
+.reveal{opacity:0;transform:translateY(34px) scale(.97);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+/* hero */
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;padding:96px 0 60px;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#9a2b4f1c,transparent 60%)}
+.star{position:absolute;width:min(520px,100vw);aspect-ratio:1;inset-block-start:50%;inset-inline-start:50%;translate:50% -50%;opacity:.13;animation:spin 90s linear infinite;pointer-events:none}
+html[dir=rtl] .star{translate:50% -50%}
+@keyframes spin{to{rotate:360deg}}
+.hero .wrap{position:relative}
+.hero .e{opacity:0;transform:translateY(26px);animation:up 1s var(--ease) forwards;animation-delay:var(--d,0s)}
+@keyframes up{to{opacity:1;transform:none}}
+.badge{display:inline-block;padding:4px 16px;border:1px solid var(--gold);border-radius:99px;color:var(--b1);font-weight:600;font-size:.85rem;background:#fffdf9a0}
+.hero h1{font-size:clamp(2.1rem,8.2vw,4.4rem);color:var(--b1);margin:18px 0 6px;text-shadow:0 2px 0 #fff}
+.hero h1 .w{display:inline-block;opacity:0;transform:translateY(40px) rotateX(40deg) scale(.9);animation:word 1s var(--ease) forwards;animation-delay:var(--d)}
+@keyframes word{to{opacity:1;transform:none}}
+.hero h1 em{font-style:normal;color:#8a5a0c;text-shadow:none;background:linear-gradient(100deg,#7a4f0a 0%,#a8741a 35%,#c9952c 50%,#a8741a 65%,#7a4f0a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background-size:200% 100%;animation:word 1s var(--ease) forwards,shine 5s linear 1.6s infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.sub{font-size:clamp(1.05rem,3.4vw,1.4rem);color:var(--ink);font-weight:600}
+.meta{margin-top:16px;color:var(--mute);font-size:.98rem}
+.meta b{color:var(--b1)}
+.hero .orn{margin:20px auto}
+.sup{display:inline-flex;flex-direction:column;padding:10px 30px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px #6d1a3614}
+.sup small{color:var(--mute);font-size:.8rem}.sup strong{font-family:"Reem Kufi";font-size:1.35rem;color:var(--b1)}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:99px;font-weight:800;font-size:1rem;cursor:pointer;border:1.5px solid var(--b1);font-family:inherit;transition:transform .45s var(--spring),box-shadow .3s,background .3s,color .3s}
+.btn.p{color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2));box-shadow:0 10px 24px #6d1a3640}
+.btn.s{color:var(--b1);background:#fffdf9}
+.btn:hover{transform:translateY(-4px) scale(1.05);box-shadow:0 16px 32px #6d1a3640}
+.btn:active{transform:scale(.96)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scroll{position:absolute;bottom:18px;left:50%;translate:-50% 0;width:22px;height:36px;border:1.5px solid var(--gold);border-radius:99px;opacity:.7}
+.scroll:after{content:"";position:absolute;top:6px;left:50%;width:4px;height:7px;margin-left:-2px;border-radius:4px;background:var(--gold);animation:dot 1.8s ease-in-out infinite}
+@keyframes dot{50%{transform:translateY(12px);opacity:.3}}
+/* idea */
+.idea{display:grid;gap:14px;grid-template-columns:1fr}
+.lead{background:linear-gradient(135deg,var(--b1),#4d1026);color:#fff;border-radius:22px;padding:26px 24px;box-shadow:0 18px 40px #6d1a3630}
+.lead p{font-size:1.08rem}.lead strong{color:var(--gold2)}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
+.card:hover{transform:translateY(-8px);border-color:#b88a2e99;box-shadow:0 22px 44px #6d1a3624}
+.num{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2606;font-weight:800;margin-bottom:8px}
+.card h3{font-size:1.15rem;color:var(--b1)}.card p{color:var(--mute);font-size:.95rem}
+/* team */
+.team{display:grid;gap:12px;grid-template-columns:1fr}
+.m{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.av{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--b1),var(--b2));color:var(--gold2);font:700 1.2rem "Reem Kufi";box-shadow:0 0 0 3px #fff,0 0 0 4px var(--gold);transition:transform .5s var(--spring)}
+.m:hover .av{transform:rotate(-10deg) scale(1.1)}
+.m h3{font-size:1.08rem;color:var(--ink);font-family:Cairo;font-weight:800;line-height:1.4}
+.role{display:inline-block;margin-top:3px;font-size:.84rem;font-weight:600;color:var(--b1);background:#6d1a360f;padding:1px 10px;border-radius:99px}
+.role.no{color:var(--mute);background:#0000000a}
+.m.lead2{border-color:#b88a2e88}
+/* slides */
+.viewer{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;box-shadow:0 20px 50px #6d1a3620}
+.stage{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#efe6d4;cursor:zoom-in}
+.stage img{width:100%;height:100%;object-fit:contain;display:block;transition:opacity .35s}
+.stage img.sw{opacity:0}
+.nav{position:absolute;top:50%;translate:0 -50%;width:42px;height:42px;border-radius:50%;border:0;background:#fffdf9e0;color:var(--b1);font-size:1.3rem;cursor:pointer;box-shadow:0 6px 16px #0003;transition:transform .4s var(--spring)}
+.nav:hover{transform:scale(1.15)}
+.nav.pv{right:10px}.nav.nx{left:10px}
+.count{position:absolute;bottom:8px;left:10px;background:#2a1a20b0;color:#fff;font-size:.78rem;padding:1px 10px;border-radius:99px;direction:ltr}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
+.th{flex:none;width:96px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;border:2px solid transparent;opacity:.65;cursor:pointer;padding:0;background:#efe6d4;scroll-snap-align:center;transition:transform .35s var(--spring),opacity .3s,border-color .3s}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th:hover{transform:translateY(-3px);opacity:1}
+.th.on{border-color:var(--gold);opacity:1}
+.dl{margin-top:22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:20px;border-radius:22px;background:linear-gradient(135deg,var(--b1),#4d1026);color:#fff}
+.dl div{flex:1 1 220px}.dl h3{font-size:1.25rem;color:var(--gold2)}.dl p{font-size:.9rem;opacity:.85}
+.dl .btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2606;border-color:transparent;font-size:1.08rem;padding:14px 32px;width:100%;justify-content:center}
+footer{margin-top:70px;padding:30px 16px 40px;text-align:center;color:var(--mute);font-size:.9rem}
+footer b{color:var(--b1)}
+.lb{position:fixed;inset:0;z-index:80;background:#1a0b10ee;display:none;place-items:center;padding:12px}
+.lb.open{display:grid}.lb img{max-width:100%;max-height:90vh;border-radius:10px}
+.lb button{position:absolute;top:14px;left:14px;width:44px;height:44px;border-radius:50%;border:0;font-size:1.3rem;background:#fff;cursor:pointer}
+@media(min-width:700px){.idea{grid-template-columns:repeat(2,1fr)}.lead{grid-column:1/-1}.team{grid-template-columns:repeat(2,1fr)}.th{width:128px}.dl .btn{width:auto}.dl{padding:24px 30px}}
+@media(min-width:1000px){.idea{grid-template-columns:repeat(4,1fr)}.team{grid-template-columns:repeat(3,1fr)}.sec{padding-top:100px}nav.top a{padding:6px 18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto}.reveal,.hero .e,.hero h1 .w{opacity:1;transform:none}.star{display:none}}
