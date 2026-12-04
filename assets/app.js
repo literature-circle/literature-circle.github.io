@@ -10,9 +10,13 @@ tg.innerHTML=h;
 var rv=[].slice.call(document.querySelectorAll('.reveal'));
 var pend=rv.slice();
 function sweep(){var vh=innerHeight*1.02;pend=pend.filter(function(e){if(e.classList.contains('in'))return false;var r=e.getBoundingClientRect();if(r.top<vh&&r.bottom>-200){e.classList.add('in');return false}return true})}
-if('IntersectionObserver' in window&&!RM){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:0,rootMargin:'0px 0px 4% 0px'});rv.forEach(function(e){io.observe(e)});
-/* safety net: never leave content blank if observer callbacks are late */
-addEventListener('scroll',function(){if(pend.length)requestAnimationFrame(sweep)},{passive:true});addEventListener('load',sweep);setTimeout(sweep,600);setTimeout(sweep,2000)}else rv.forEach(function(e){e.classList.add('in')});
+function mk(m){return new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');this.unobserve(e.target)}},this)},{threshold:0,rootMargin:m})}
+if('IntersectionObserver' in window&&!RM){var io=mk('0px 0px 4% 0px'),ioP=mk('600px 0px 900px 0px');rv.forEach(function(e){(e.classList.contains('ph')?ioP:io).observe(e)});
+/* safety net: one sweep shortly after scrolling stops, plus timed fallbacks */
+var st=0;addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(sweep,160)},{passive:true});addEventListener('load',sweep);setTimeout(sweep,600);setTimeout(sweep,2000)}else rv.forEach(function(e){e.classList.add('in')});
+/* load gallery photos ahead of the scroll instead of waiting for the browser's own lazy threshold */
+var gi=[].slice.call(document.querySelectorAll('.gal img'));function eager(){gi.forEach(function(m){m.loading='eager'});gi=[]}
+addEventListener('load',function(){setTimeout(eager,400)});var ga=document.getElementById('from-show');if('IntersectionObserver' in window&&ga){var ig=new IntersectionObserver(function(es){if(es[0].isIntersecting){eager();ig.disconnect()}},{rootMargin:'0px 0px 1400px 0px'});ig.observe(ga)}
 /* progress + active nav */
 var bar=document.querySelector('.progress'),links=[].slice.call(document.querySelectorAll('nav.top a')),secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}),tk=0;
 var DH=0,TOPS=[],lastCur=-1,lastP=-1;
@@ -22,21 +26,30 @@ addEventListener('scroll',function(){if(!tk)tk=requestAnimationFrame(upd)},{pass
 /* slides */
 var armed=false,N=25,cur=1,img=document.getElementById('big'),cnt=document.getElementById('cnt'),th=document.getElementById('thumbs'),lb=document.getElementById('lb'),lbi=lb.querySelector('img');
 var W=false;try{W=document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp')===0}catch(e){}
-function f(n){return 'assets/slides/s-'+(n<10?'0':'')+n+(W?'.webp':'.jpg')}
-function ft(n){return 'assets/slides/s-'+(n<10?'0':'')+n+(W?'-t.webp':'.jpg')}
-var t='';for(var i=1;i<=N;i++)t+='<button class="th" aria-label="شريحة '+i+'"><img loading="lazy" decoding="async" width="128" height="72" alt="" src="'+ft(i)+'"></button>';
+var NARROW=matchMedia('(max-width:699px)').matches;
+function p2(n){return (n<10?'0':'')+n}
+function f(n){return 'assets/slides/s-'+p2(n)+(W?'.webp':'.jpg')}
+function fs(n){return 'assets/slides/s-'+p2(n)+(W?(NARROW?'-m.webp':'.webp'):'.jpg')}
+function ft(n){return 'assets/slides/s-'+p2(n)+(W?'-u.webp':'.jpg')}
+var t='';for(var i=1;i<=N;i++)t+='<button class="th" aria-label="شريحة '+i+'"><img decoding="async" fetchpriority="low" width="128" height="72" alt="" data-s="'+ft(i)+'"></button>';
 th.innerHTML=t;var tb=[].slice.call(th.children);
-function go(n,scroll){cur=(n+N-1)%N+1;img.classList.add('sw');setTimeout(function(){if(armed)img.src=f(cur);img.classList.remove('sw')},RM?0:150);cnt.textContent=cur+' / '+N;tb.forEach(function(b,i){b.classList.toggle('on',i===cur-1)});if(scroll!==false){var b=tb[cur-1];th.scrollTo({left:b.offsetLeft-th.clientWidth/2+b.clientWidth/2-(th.offsetLeft||0),behavior:RM?'auto':'smooth'})}if(armed){new Image().src=f(cur%N+1);new Image().src=f((cur+1)%N+1)}}
+var cache={};
+function pre(n){n=(n-1+N)%N+1;var c=cache[n];if(c)return c;c=cache[n]=new Image();c.decoding='async';c.src=fs(n);return c}
+function show(n){var c=pre(n);function sw(){if(n===cur){img.src=c.src}}
+if(c.complete&&c.naturalWidth){sw()}else{c.addEventListener('load',function(){(c.decode?c.decode().catch(function(){}):Promise.resolve()).then(sw)},{once:true})}}
+function warm(){for(var k=-1;k<=3;k++)if(k)pre(cur+k)}
+function go(n,scroll){cur=(n+N-1)%N+1;cnt.textContent=cur+' / '+N;tb.forEach(function(b,i){b.classList.toggle('on',i===cur-1)});if(scroll!==false){var b=tb[cur-1];th.scrollTo({left:b.offsetLeft-th.clientWidth/2+b.clientWidth/2-(th.offsetLeft||0),behavior:RM?'auto':'smooth'})}if(armed){show(cur);warm()}}
 tb.forEach(function(b,i){b.onclick=function(){go(i+1)}});
 document.getElementById('nx').onclick=function(e){e.stopPropagation();go(cur+1)};
 document.getElementById('pv').onclick=function(e){e.stopPropagation();go(cur-1)};
-document.getElementById('stage').onclick=function(){lbi.src=f(cur).replace('slides/','slides/');lb.classList.add('open')};
+document.getElementById('stage').onclick=function(){lbi.src=f(cur);lb.classList.add('open')};
 lb.onclick=function(){lb.classList.remove('open')};
 addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('open')});
 var sx=null;document.getElementById('stage').addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
 document.getElementById('stage').addEventListener('touchend',function(e){if(sx===null)return;var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)go(cur+(d>0?-1:1));sx=null},{passive:true});
 go(1,false);
-function arm(){if(armed)return;armed=true;img.src=f(cur);new Image().src=f(cur%N+1)}
+function thumbs(){tb.forEach(function(b){var m=b.firstChild;m.src=m.getAttribute('data-s')})}
+function arm(){if(armed)return;armed=true;show(cur);var c=cache[cur];(c.complete?Promise.resolve():new Promise(function(r){c.addEventListener('load',r,{once:true});c.addEventListener('error',r,{once:true})})).then(function(){warm();thumbs()})}
 var dk=document.getElementById('deck');
-if('IntersectionObserver' in window){var io2=new IntersectionObserver(function(es){if(es[0].isIntersecting){arm();io2.disconnect()}},{rootMargin:'700px 0px'});io2.observe(dk)}else arm();
+if('IntersectionObserver' in window){var io2=new IntersectionObserver(function(es){if(es[0].isIntersecting){arm();io2.disconnect()}},{rootMargin:'900px 0px'});io2.observe(dk)}else arm();
 })();

@@ -76,8 +76,7 @@ html[dir=rtl] .star{translate:50% -50%}
 /* slides */
 .viewer{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;box-shadow:0 20px 50px #6d1a3620}
 .stage{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#efe6d4;cursor:zoom-in}
-.stage img{width:100%;height:100%;object-fit:contain;display:block;transition:opacity .35s}
-.stage img.sw{opacity:0}
+.stage img{width:100%;height:100%;object-fit:contain;display:block}
 .nav{position:absolute;top:50%;translate:0 -50%;width:42px;height:42px;border-radius:50%;border:0;background:#fffdf9e0;color:var(--b1);font-size:1.3rem;cursor:pointer;box-shadow:0 6px 16px #0003;transition:transform .4s var(--spring)}
 .nav:hover{transform:scale(1.15)}
 .nav.pv{right:10px}.nav.nx{left:10px}
@@ -111,3 +110,4 @@ footer b{color:var(--b1)}
 
 @media(max-width:699px){nav.top{gap:0;padding:4px;overflow-x:auto;scrollbar-width:none}nav.top::-webkit-scrollbar{display:none}nav.top a{padding:5px 9px;font-size:.78rem}}
 @media(min-width:700px) and (max-aspect-ratio:4/5){.hero{min-height:min(100svh,760px)}}
+.ph.reveal:not(.in){transform:none}.ph.reveal{transition:opacity .3s,transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
