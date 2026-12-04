@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ورقة الطباعة | حلقات الأدب</title>
+<style>@font-face{font-family:Cairo;font-weight:400;src:url(assets/fonts/cairo400.woff2) format("woff2")}
+@font-face{font-family:Cairo;font-weight:600;src:url(assets/fonts/cairo600.woff2) format("woff2")}
+@font-face{font-family:Cairo;font-weight:800;src:url(assets/fonts/cairo800.woff2) format("woff2")}
+@font-face{font-family:"Reem Kufi";font-weight:700;src:url(assets/fonts/reem700.woff2) format("woff2")}
+@page{size:A4 portrait;margin:0}*{box-sizing:border-box;margin:0}html{background:#cfcfcf}
+body{font-family:Cairo,sans-serif;color:#1a1a1a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;margin:0 auto;background:#fff;position:relative;overflow:hidden}
+.qr{width:100%;height:100%;display:block;shape-rendering:crispEdges}
+.url{direction:ltr;unicode-bidi:isolate;font:600 9.5pt/1.4 monospace;color:#333}
+@media print{html{background:#fff}}
+.band{background:#6d1a36;color:#e6c46f;text-align:center;padding:14mm 12mm 11mm;border-bottom:1.6mm solid #b88a2e}
+.uni{font-size:11pt;font-weight:600;color:#f1dfae}
+h1{font:700 30pt/1.3 "Reem Kufi",Cairo;color:#e6c46f;margin:4mm 0 1mm}
+.sub{font-size:13pt;font-weight:600;color:#fff}
+.body{padding:9mm 20mm 0;text-align:center}
+.orn{display:flex;align-items:center;justify-content:center;gap:3mm;margin:0 0 4mm}.orn:before,.orn:after{content:"";width:36mm;height:.4mm;background:#b88a2e}.orn i{width:2.6mm;height:2.6mm;background:#b88a2e;transform:rotate(45deg)}
+.sup{font-size:12.5pt}.sup b{color:#6d1a36;font-size:15pt}
+h2{font:700 16pt "Reem Kufi",Cairo;color:#6d1a36;margin:6mm 0 3mm}
+.team{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:0 12mm;text-align:right;height:112mm}
+.p{display:flex;align-items:center;gap:3.5mm;border-bottom:.3mm solid #e2d3ae}
+.n{flex:none;font:700 15pt "Reem Kufi";color:#b88a2e;width:9mm;text-align:center;font-style:normal}
+.p b{display:block;font-size:12.5pt;line-height:1.35;font-weight:800;color:#2a1a20}
+.p span{display:block;font-size:9.5pt;color:#6d1a36;font-weight:600}.p span.no{color:#777}
+.foot{position:absolute;bottom:12mm;left:14mm;right:14mm;display:flex;align-items:flex-end;justify-content:flex-start;flex-direction:row}
+.scan{display:flex;gap:6mm;align-items:center;border:.5mm solid #b88a2e;outline:.3mm solid #6d1a36;outline-offset:1.2mm;padding:4mm 5mm;border-radius:2mm;flex-direction:row}
+.qrbox{width:50mm;height:50mm}.scan h3{font:700 16pt/1.3 "Reem Kufi",Cairo;color:#6d1a36}.scan p{font-size:10pt}
+.mini{font-size:9pt;color:#777;text-align:right;max-width:60mm}
+</style></head><body><div class="page">
+<div class="band"><div class="uni">جامعة الإسكندرية  •  كلية التربية  •  قسم اللغة العربية (الفرقة الثانية)</div><h1>التطبيق العملي لاستراتيجية حلقات الأدب</h1><div class="sub">على قصيدة «لَا تَشْكُ لِلنَّاسِ» للشاعر كريم العراقي</div></div>
+<div class="body"><div style="height:6mm"></div><div class="orn"><i></i></div><div class="sup">تحت إشراف: <b>د. دينا النوبي</b></div><h2>فريق العمل</h2><div class="team" id="team"></div></div>
+<div class="foot"><div class="mini"></div><div class="scan"><div><h3>امسح الكود<br>لمشاهدة العرض</h3><p>العرض التقديمي وتحميله</p><div class="url">{{SITE_URL}}</div></div><div class="qrbox">{{QR_SVG}}</div></div></div>
+</div><script>
+var T={{TEAM_JSON}};
+var d=["١","٢","٣","٤","٥","٦","٧","٨","٩","١٠","١١","١٢"];
+document.getElementById('team').innerHTML=T.members.map(function(t,i){return '<div class="p"><i class="n">'+d[i]+'</i><div><b>'+t.name+'</b><span'+(t.role?'':' class="no"')+'>'+(t.role||T.defaultRole)+'</span></div></div>'}).join('');
+</script>
+</body></html>
+</body></html>
