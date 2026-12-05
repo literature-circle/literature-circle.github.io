@@ -1,5 +1,5 @@
-/* build 47bde8ff */
-var V='47bde8ff',C='lc-'+V;
+/* build 35f0f96f */
+var V='35f0f96f',C='lc-'+V;
 self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==C}).map(function(n){return caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;var u=new URL(r.url);if(u.origin!==location.origin)return;
