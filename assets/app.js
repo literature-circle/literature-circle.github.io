@@ -6,14 +6,77 @@ var DEF=window.TEAM.defaultRole,TEAM=window.TEAM.members.map(function(m){return 
 var tg=document.getElementById('team'),h='';
 TEAM.forEach(function(t,i){h+='<article class="card m reveal" style="--d:'+((i%3)*.08)+'s"><span class="av">'+(i+1).toLocaleString('ar-EG')+'</span><div><h3>'+t[0]+'</h3><span class="role'+(t[1]!==DEF?'':' no')+'">'+t[1]+'</span></div></article>'});
 tg.innerHTML=h;
-/* reveal */
+/* reveal block: own scope so its helpers cannot collide with the slide viewer's show()/arm() */
+;(function(){
+/* reveal: one trigger per section (fires once), then its elements arrive one by one */
 var rv=[].slice.call(document.querySelectorAll('.reveal'));
-var pend=rv.slice();
-function sweep(){var vh=innerHeight*1.02;pend=pend.filter(function(e){if(e.classList.contains('in'))return false;var r=e.getBoundingClientRect();if(r.top<vh&&r.bottom>-200){e.classList.add('in');return false}return true})}
-function mk(m){return new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');this.unobserve(e.target)}},this)},{threshold:0,rootMargin:m})}
-if('IntersectionObserver' in window&&!RM){var io=mk('0px 0px 4% 0px'),ioP=mk('600px 0px 900px 0px');rv.forEach(function(e){(e.classList.contains('ph')?ioP:io).observe(e)});
-/* safety net: one sweep shortly after scrolling stops, plus timed fallbacks */
-var st=0;addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(sweep,160)},{passive:true});addEventListener('load',sweep);setTimeout(sweep,600);setTimeout(sweep,2000)}else rv.forEach(function(e){e.classList.add('in')});
+var STEP=260,groups=[],gmap=new Map();
+rv.forEach(function(el){
+  var sec=el.closest('section,header,footer')||document.body;
+  var g=gmap.get(sec);if(!g){g={el:sec,items:[],armed:false,next:0};gmap.set(sec,g);groups.push(g)}
+  el.__g=g;el.__i=g.items.length;g.items.push(el);
+});
+function arm(g){if(!g.armed){g.armed=true;g.next=0}}
+function inView(el){var r=el.getBoundingClientRect();return r.top<innerHeight*0.94&&r.bottom>-40}
+function show(el,d){if(el.classList.contains('in'))return;el.style.setProperty('--d',(d||0)+'s');el.classList.add('in')}
+function ready(el,cb){
+  if(!el.classList.contains('ph')){cb();return}
+  var im=el.querySelector('img');if(!im||(im.complete&&im.naturalWidth)){cb();return}
+  var done=false,t=setTimeout(function(){if(!done){done=true;cb()}},2500);
+  im.addEventListener('load',function(){if(!done){done=true;clearTimeout(t);cb()}},{once:true});
+  im.addEventListener('error',function(){if(!done){done=true;clearTimeout(t);cb()}},{once:true});
+}
+function revealList(list,instant){
+  list=list.filter(function(el){return !el.__pending});
+  list.sort(function(a,b){return a.__i-b.__i});
+  var now=performance.now();
+  list.forEach(function(el){
+    var g=el.__g;arm(g);
+    if(instant){el.classList.add('rv-instant');show(el,0);requestAnimationFrame(function(){el.classList.remove('rv-instant')});return}
+    var t=Math.max(now,g.next),d=Math.round(t-now)/1000;
+    g.next=t+STEP;el.__pending=1;
+    ready(el,function(){el.__pending=0;show(el,d)});
+  });
+}
+function tick(instant){
+  var out=[],past=[];
+  groups.forEach(function(g){g.items.forEach(function(el){
+    if(el.classList.contains('in'))return;
+    var r=el.getBoundingClientRect();
+    if(r.top>=innerHeight*0.94)return;              /* not reached yet: leave it for the scroll */
+    if(r.bottom<80){el.classList.add('rv-instant');show(el,0);past.push(el);return} /* already scrolled past: no animation */
+    out.push(el);
+  })});
+  if(out.length)revealList(out,instant);
+  if(past.length)requestAnimationFrame(function(){past.forEach(function(el){el.classList.remove('rv-instant')})});
+}
+/* anything already on screen at load: shown at once, no delay */
+tick(true);
+if('IntersectionObserver' in window&&!RM){
+  var ioS=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var g=gmap.get(e.target);if(g){arm(g);ioS.unobserve(e.target)}}})},{threshold:0,rootMargin:'0px 0px -6% 0px'});
+  groups.forEach(function(g){ioS.observe(g.el)});
+  var io=new IntersectionObserver(function(es){
+    var hit=es.filter(function(e){return e.isIntersecting}).map(function(e){return e.target});
+    if(hit.length)revealList(hit,false);
+  },{threshold:0,rootMargin:'0px 0px -6% 0px'});
+  rv.forEach(function(el){io.observe(el)});
+}
+/* guaranteed path to visible: poll, scroll, resize, hash, timers */
+var tk=0;
+function poll(){clearTimeout(tk);tk=setTimeout(function(){tick(false)},120)}
+addEventListener('scroll',poll,{passive:true});
+addEventListener('resize',function(){setTimeout(function(){tick(false)},150)});
+addEventListener('orientationchange',function(){setTimeout(function(){tick(false)},200)});
+addEventListener('hashchange',function(){setTimeout(function(){tick(false)},50)});
+addEventListener('load',function(){tick(false)});
+addEventListener('pageshow',function(){tick(false)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick(false)});
+setInterval(function(){tick(false)},700);
+setTimeout(function(){tick(false)},1200);
+setTimeout(function(){tick(false)},3000);
+if(RM)rv.forEach(function(el){el.classList.add('in')});
+
+})();
 /* load gallery photos ahead of the scroll instead of waiting for the browser's own lazy threshold */
 var gi=[].slice.call(document.querySelectorAll('.gal img'));function eager(){gi.forEach(function(m){m.loading='eager'});gi=[]}
 addEventListener('load',function(){setTimeout(eager,400)});var ga=document.getElementById('from-show');if('IntersectionObserver' in window&&ga){var ig=new IntersectionObserver(function(es){if(es[0].isIntersecting){eager();ig.disconnect()}},{rootMargin:'0px 0px 1400px 0px'});ig.observe(ga)}
@@ -29,7 +92,7 @@ addEventListener('scroll',function(){if(!tk)tk=requestAnimationFrame(upd)},{pass
 var armed=false,N=25,cur=1,img=document.getElementById('big'),cnt=document.getElementById('cnt'),th=document.getElementById('thumbs'),lb=document.getElementById('lb'),lbi=lb.querySelector('img');
 var W=false;try{W=document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp')===0}catch(e){}
 var NARROW=matchMedia('(max-width:699px)').matches;
-var V='?v=1af5e0c7',SPRITE='assets/slides/thumbs.webp'+V;
+var V='?v=35f0f96f',SPRITE='assets/slides/thumbs.webp'+V;
 function p2(n){return (n<10?'0':'')+n}
 function f(n){return 'assets/slides/s-'+p2(n)+(W?'.webp':'.jpg')+V}
 function fs(n){return 'assets/slides/s-'+p2(n)+(W?(NARROW?'-m.webp':'.webp'):'.jpg')+V}
@@ -79,5 +142,5 @@ gl.querySelector('.gp').onclick=function(e){e.stopPropagation();gshow(gc-1)};
 gl.querySelector('.gx').onclick=function(e){e.stopPropagation();gshow(gc+1)};
 addEventListener('keydown',function(e){if(!gl.classList.contains('open'))return;if(e.key==='Escape')gl.classList.remove('open');else if(e.key==='ArrowRight')gshow(gc-1);else if(e.key==='ArrowLeft')gshow(gc+1)});
 
-if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=1af5e0c7',{scope:'./'}).catch(function(){})});
+if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=35f0f96f',{scope:'./'}).catch(function(){})});
 })();
